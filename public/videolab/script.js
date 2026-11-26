@@ -169,70 +169,46 @@ function initCaptionsApp() {
   }
   initCountdown();
 
-  // ── 3.1. DYNAMIC INDEPENDENT RANDOM SCARCITY ENGINE (LITE VS PRO) ──
+  // ── 3.1. DYNAMIC SCARCITY ENGINE (20 SUẤT PRO SỚM NHẤT GIÁ 397K) ──
   function initRandomScarcity() {
-    // 1. Random ĐỘC LẬP cho bản LITE (34 - 38 suất)
-    let liteActivated = 36;
+    let proActivated = 15;
     try {
-      const storedLite = sessionStorage.getItem('vll_scarcity_activated');
-      if (storedLite) {
-        liteActivated = parseInt(storedLite, 10);
-      } else {
-        // Random từ 34 đến 38 suất (còn 12 đến 16 suất)
-        liteActivated = Math.floor(Math.random() * 5) + 34;
-        sessionStorage.setItem('vll_scarcity_activated', String(liteActivated));
-      }
-    } catch (e) {
-      liteActivated = Math.floor(Math.random() * 5) + 34;
-    }
-
-    // 2. Random ĐỘC LẬP cho bản PRO - Best Seller (41 - 45 suất)
-    let proActivated = 43;
-    try {
-      const storedPro = sessionStorage.getItem('vlp_scarcity_activated');
+      const storedPro = sessionStorage.getItem('vlp_scarcity_20_activated');
       if (storedPro) {
         proActivated = parseInt(storedPro, 10);
       } else {
-        // Random từ 41 đến 45 suất (còn 5 đến 9 suất cực kỳ cấp bách)
-        proActivated = Math.floor(Math.random() * 5) + 41;
-        sessionStorage.setItem('vlp_scarcity_activated', String(proActivated));
+        // Random từ 14 đến 17 suất (còn 3 đến 6 suất trong 20 suất sớm nhất)
+        proActivated = Math.floor(Math.random() * 4) + 14;
+        sessionStorage.setItem('vlp_scarcity_20_activated', String(proActivated));
       }
     } catch (e) {
-      proActivated = Math.floor(Math.random() * 5) + 41;
+      proActivated = Math.floor(Math.random() * 4) + 14;
     }
 
-    // Đảm bảo tuyệt đối 2 số không bao giờ trùng nhau
-    if (proActivated <= liteActivated) {
-      proActivated = liteActivated + 5;
-    }
+    if (proActivated < 14 || proActivated > 18) proActivated = 15;
 
-    const liteRemaining = 50 - liteActivated;
-    const litePercent = Math.round((liteActivated / 50) * 100);
+    const proRemaining = 20 - proActivated;
+    const proPercent = Math.round((proActivated / 20) * 100);
 
-    const proRemaining = 50 - proActivated;
-    const proPercent = Math.round((proActivated / 50) * 100);
-
-    // 1. Cập nhật Top Announcement Bar
-    const topScarcity = document.getElementById('top-scarcity-text');
-    if (topScarcity) {
-      topScarcity.innerHTML = `Tiến độ: Lite còn <b>${liteRemaining}</b> suất • Pro chỉ còn <b>${proRemaining}</b> suất cuối!`;
-    }
-
-    // 2. Cập nhật Thẻ LABPRO LITE (379K)
-    const liteFill = document.getElementById('lite-counter-fill');
-    const liteAct = document.getElementById('lite-activated-count');
-    const liteUrg = document.getElementById('lite-urgent-count');
-    if (liteFill) liteFill.style.width = litePercent + '%';
-    if (liteAct) liteAct.innerHTML = `Đã kích hoạt: <strong>${liteActivated} / 50 suất</strong>`;
-    if (liteUrg) liteUrg.innerHTML = `Chỉ còn ${liteRemaining} suất cuối 379K!`;
-
-    // 3. Cập nhật Thẻ VIDEOLAB PRO (589K)
+    // 1. Cập nhật Thẻ LABPRO Lite Pro (397K / 20 suất đầu)
     const proFill = document.getElementById('pro-counter-fill');
     const proAct = document.getElementById('pro-activated-count');
     const proUrg = document.getElementById('pro-urgent-count');
     if (proFill) proFill.style.width = proPercent + '%';
-    if (proAct) proAct.innerHTML = `Đã kích hoạt: <strong>${proActivated} / 50 suất</strong>`;
-    if (proUrg) proUrg.innerHTML = `Chỉ còn ${proRemaining} suất cuối 589K!`;
+    if (proAct) proAct.innerHTML = `Đã kích hoạt: <strong>${proActivated} / 20 suất</strong>`;
+    if (proUrg) proUrg.innerHTML = `Chỉ còn ${proRemaining} suất cuối 397K!`;
+
+    // 3. Cập nhật khối đếm cuối trang
+    const mainCountdown = document.getElementById('main-countdown');
+    if (mainCountdown) {
+      mainCountdown.innerHTML = `
+        <div class="time-block"><span>${proActivated}</span><small>ĐÃ MUA</small></div>
+        <span class="time-sep">/</span>
+        <div class="time-block"><span>20</span><small>TỔNG SUẤT</small></div>
+        <span class="time-sep">•</span>
+        <div class="time-block" style="border-color: #ef4444;"><span style="color: #ef4444;">${proRemaining}</span><small style="color: #ef4444;">CÒN LẠI</small></div>
+      `;
+    }
   }
   initRandomScarcity();
 
@@ -489,43 +465,48 @@ function initCaptionsApp() {
 
   let currentPackage = 'pro';
 
-  function applyPackageDetails(tier) {
-    currentPackage = tier === 'lite' ? 'lite' : 'pro';
+  function applyPackageDetails() {
+    currentPackage = 'pro';
+    pkgLabelPro?.classList.add('active');
 
-    const radioInput = document.querySelector(`input[name="package-tier"][value="${currentPackage}"]`);
-    if (radioInput) radioInput.checked = true;
-
-    if (currentPackage === 'lite') {
-      pkgLabelPro?.classList.remove('active');
-      pkgLabelLite?.classList.add('active');
-
-      if (modalHeadingTitle) modalHeadingTitle.textContent = 'Đơn Đặt Mua LABPRO LITE (50 Suất Đầu)';
-      if (modalHeadingDesc) modalHeadingDesc.innerHTML = 'Sở hữu trọn đời <strong>LABPRO LITE</strong> với giá ưu đãi <strong>379.000 VNĐ</strong>';
-      if (summaryOldPrice) summaryOldPrice.textContent = '1.890.000đ';
-      if (summaryDiscountLabel) summaryDiscountLabel.textContent = 'Ưu đãi 50 suất đầu tiên (Tiết kiệm 69%):';
-      if (summaryDiscountNum) summaryDiscountNum.textContent = '- 1.511.000đ';
-      if (summaryTotalPrice) summaryTotalPrice.textContent = '379.000 VNĐ';
-      if (summaryBonusText) summaryBonusText.textContent = '10 Font + 10 Preset + TẶNG 900MB SFX + Hỗ trợ cài đặt & hướng dẫn';
-      if (summaryLadderNote) summaryLadderNote.textContent = '*(Đủ 50 suất giá tăng lên 868.500 VNĐ, đủ 100 suất lên 1.300.000 VNĐ)*';
-    } else {
-      pkgLabelLite?.classList.remove('active');
-      pkgLabelPro?.classList.add('active');
-
-      if (modalHeadingTitle) modalHeadingTitle.textContent = 'Đơn Đặt Mua VIDEOLAB PRO (50 Suất Đầu)';
-      if (modalHeadingDesc) modalHeadingDesc.innerHTML = 'Sở hữu trọn đời <strong>VIDEOLAB PRO</strong> với giá ưu đãi <strong>589.000 VNĐ</strong>';
-      if (summaryOldPrice) summaryOldPrice.textContent = '2.490.000đ';
-      if (summaryDiscountLabel) summaryDiscountLabel.textContent = 'Ưu đãi 50 suất đầu tiên (Tiết kiệm 64%):';
-      if (summaryDiscountNum) summaryDiscountNum.textContent = '- 1.901.000đ';
-      if (summaryTotalPrice) summaryTotalPrice.textContent = '589.000 VNĐ';
-      if (summaryBonusText) summaryBonusText.textContent = '10.000 Font chữ + Kho 2.5GB SFX Hollywood + Cập nhật trọn đời';
-      if (summaryLadderNote) summaryLadderNote.textContent = '*(Đủ 50 suất giá sẽ tự động nhảy lên 1.333.500 VNĐ, đủ 100 suất lên 2.000.000 VNĐ)*';
-    }
+    if (modalHeadingTitle) modalHeadingTitle.textContent = 'Đặt Mua LABPRO Lite Pro (20 Suất Đầu)';
+    if (modalHeadingDesc) modalHeadingDesc.innerHTML = 'Sở hữu bản <strong>LABPRO Lite Pro</strong> với giá ưu đãi <strong>397.000 VNĐ</strong> (sau 20 người nâng lên 597.000đ)';
+    if (summaryOldPrice) summaryOldPrice.textContent = '597.000đ';
+    if (summaryDiscountLabel) summaryDiscountLabel.textContent = 'Ưu đãi 20 người sớm nhất:';
+    if (summaryDiscountNum) summaryDiscountNum.textContent = '- 200.000đ';
+    if (summaryTotalPrice) summaryTotalPrice.textContent = '397.000 VNĐ';
+    if (summaryBonusText) summaryBonusText.textContent = 'MCP 98 công cụ + 6 Skill AI + 7 mẫu Remotion + Kho SFX lớn hơn';
+    if (summaryLadderNote) summaryLadderNote.textContent = '*(Dành cho Windows 10/11 x64. Mở bằng trình duyệt ngay trên máy của bạn.)*';
   }
 
-  pkgRadioInputs.forEach((input) => {
-    input.addEventListener('change', (e) => {
-      applyPackageDetails(e.target.value);
+  // Free Download Modal Handlers
+  const freeModalOverlay = document.getElementById('free-download-modal');
+  const freeModalCloseBtn = document.getElementById('free-modal-close');
+  const freeDownloadTriggers = document.querySelectorAll('.free-download-trigger');
+  const switchToProBtn = document.getElementById('switch-to-pro-from-free');
+
+  function closeFreeModal() {
+    freeModalOverlay?.classList.remove('open');
+    freeModalOverlay?.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  freeDownloadTriggers.forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      freeModalOverlay?.classList.add('open');
+      freeModalOverlay?.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
     });
+  });
+
+  freeModalCloseBtn?.addEventListener('click', closeFreeModal);
+  freeModalOverlay?.addEventListener('click', (e) => {
+    if (e.target === freeModalOverlay) closeFreeModal();
+  });
+
+  switchToProBtn?.addEventListener('click', () => {
+    closeFreeModal();
   });
 
   let qrTimerInterval = null;
@@ -537,12 +518,12 @@ function initCaptionsApp() {
     }
   }
 
-  // Open modal with preselected package
+  // Open modal for Pro purchase
   buyTriggerBtns.forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
-      const pkg = btn.getAttribute('data-package') || 'pro';
-      applyPackageDetails(pkg);
+      closeFreeModal();
+      applyPackageDetails();
 
       // Return form to edit mode if reopened
       if (vietqrBox) vietqrBox.style.display = 'none';
@@ -567,8 +548,9 @@ function initCaptionsApp() {
     if (e.target === modalOverlay) closeModal();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modalOverlay?.classList.contains('open')) {
-      closeModal();
+    if (e.key === 'Escape') {
+      if (modalOverlay?.classList.contains('open')) closeModal();
+      if (freeModalOverlay?.classList.contains('open')) closeFreeModal();
     }
   });
 
@@ -577,29 +559,24 @@ function initCaptionsApp() {
     const custName = (document.getElementById('cust-name'))?.value.trim() || '';
     const custPhone = (document.getElementById('cust-phone'))?.value.trim() || '';
     const custEmail = (document.getElementById('cust-email'))?.value.trim() || '';
-    const osTypeInput = document.querySelector('input[name="os-type"]:checked');
-    const osType = osTypeInput ? osTypeInput.value : 'win';
-    const osLabel = osType === 'mac' ? 'macOS' : 'Windows';
 
     if (!custName || !custPhone || !custEmail) {
-      alert('Vui lòng điền đầy đủ Họ tên, Số điện thoại và Email để nhận License Key!');
+      alert('Vui lòng điền đầy đủ Họ tên, Số điện thoại và Email để nhận gói Pro!');
       return;
     }
 
-    // Determine Package Details
-    const isLite = currentPackage === 'lite';
-    const amount = isLite ? 379000 : 589000;
-    const amountStr = isLite ? '379.000 VNĐ' : '589.000 VNĐ';
-    const prefix = isLite ? 'VLL' : 'VLP';
-    const pkgName = isLite ? 'LABPRO LITE' : 'VIDEOLAB PRO';
+    const amount = 397000;
+    const amountStr = '397.000 VNĐ';
+    const prefix = 'VLP';
+    const pkgName = 'LABPRO Lite Pro';
 
     // Clean phone number for memo
-    const cleanPhone = custPhone.replace(/\D/g, '').slice(-6) || (isLite ? '379K' : '589K');
+    const cleanPhone = custPhone.replace(/\D/g, '').slice(-6) || '397K';
     const memo = `${prefix} ${cleanPhone}`;
 
     // Display customer confirmation line
     if (qrCustomerInfo) {
-      qrCustomerInfo.textContent = `${custName} • ${pkgName} (${osLabel})`;
+      qrCustomerInfo.textContent = `${custName} • ${pkgName} (Windows 10/11 x64)`;
     }
 
     if (qrAmountDisplay) {
